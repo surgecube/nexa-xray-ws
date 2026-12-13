@@ -57,7 +57,7 @@ jobs:
           res=$(curl --fail-with-body -sS -X POST "https://app.nexaclouds.online/api/deploy/nexa-xray-ws-k7p9/server?image=1" -H "Authorization: Bearer $OIDC")
           id=$(echo "$res" | jq -r .deploymentId)
           echo "Sending the image to NexaCloud (deployment $id)"
-          docker save nexacloud-app:build | gzip -1 | curl --fail-with-body -sS -X POST -T - "$(echo "$res" | jq -r .uploadUrl)" -H "x-nc-deployment: $id" -H "x-nc-ticket: $(echo "$res" | jq -r .ticket)" -H "x-nc-config: $CFG" -H "content-type: application/gzip"
+          docker save nexacloud-app:build | gzip -9 > $RUNNER_TEMP/app.tar.gz && curl --http1.1 --fail-with-body -sS -X POST -T $RUNNER_TEMP/app.tar.gz "$(echo "$res" | jq -r .uploadUrl)" -H "x-nc-deployment: $id" -H "x-nc-ticket: $(echo "$res" | jq -r .ticket)" -H "x-nc-config: $CFG" -H "content-type: application/gzip"
           echo
           for i in $(seq 1 60); do
             sleep 5
